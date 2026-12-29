@@ -1,4 +1,4 @@
-const CACHE = "chandelier-v5";
+const CACHE = "chandelier-v6";
 self.addEventListener("install", event => {
   event.waitUntil(self.skipWaiting());
 });
