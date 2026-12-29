@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabase-config.js";
 
-const DATA_URL = "./data/prices.json";
+const DATA_URL = "./data/prices.json";\nconst RAZORPAY_KEY_ID = "rzp_test_UHmOVo2jFFyhDc";
 const $ = (id) => document.getElementById(id);
 let marketData = null;
 let supabase = null;
@@ -19,6 +19,10 @@ function showAuthMessage(text, isError = false) {
 function showWatchMessage(text, isError = false) {
   $("watchlist-message").textContent = text;
   $("watchlist-message").classList.toggle("error-text", isError);
+}
+function showContributeMessage(text, isError = false) {
+  $("contribute-message").textContent = text;
+  $("contribute-message").classList.toggle("error-text", isError);
 }
 function validSymbol(value) { return /^[A-Z0-9&_-]{1,30}$/.test(value); }
 function normaliseSymbol(value) { return value.trim().toUpperCase().replace(/^NSE:/, ""); }
@@ -169,6 +173,80 @@ async function removeSymbol(id) {
   await loadWatchlist();
 }
 
+async function contribute() {
+  const amount = Number($("contribute-amount").value);
+  if (!Number.isInteger(amount) || amount < 1 || amount > 50) {
+    return showContributeMessage("Please enter an amount between ₹1 and ₹50.", true);
+  }
+  if (!window.Razorpay) return showContributeMessage("Razorpay Checkout could not load. Please refresh and try again.", true);
+  const button = $("contribute-button");
+  button.disabled = true;
+  showContributeMessage("Preparing secure checkout…");
+  try {
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !sessionData?.session?.access_token) {
+      throw new Error("Please sign in before contributing.");
+    }
+    const headers = {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + sessionData.session.access_token
+    };
+    const orderResponse = await fetch(SUPABASE_URL + "/functions/v1/create-order", {
+      method: "POST", headers, body: JSON.stringify({ amount })
+    });
+    const order = await orderResponse.json();
+    if (!orderResponse.ok) throw new Error(order.error || "Could not create payment order.");
+    const checkout = new window.Razorpay({
+      key: RAZORPAY_KEY_ID,
+      amount: order.amount,
+      currency: order.currency,
+      name: "Chandelier NSE",
+      description: "Voluntary contribution",
+      order_id: order.order_id,
+      prefill: { email: currentUser?.email || "" },
+      theme: { color: "#76a9fa" },
+      handler: async function (response) {
+        try {
+          showContributeMessage("Verifying your payment securely…");
+          const verifyResponse = await fetch(SUPABASE_URL + "/functions/v1/verify-payment", {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature
+            })
+          });
+          const verification = await verifyResponse.json();
+          if (!verifyResponse.ok || !verification.verified) {
+            throw new Error(verification.error || "Payment verification failed. Please contact support with your payment ID.");
+          }
+          showContributeMessage("Thank you! Your contribution of ₹" + amount + " was verified. Payment ID: " + response.razorpay_payment_id);
+        } catch (error) {
+          showContributeMessage(error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      },
+      modal: {
+        ondismiss: function () {
+          showContributeMessage("Checkout closed. No payment confirmation was received.");
+          button.disabled = false;
+        }
+      }
+    });
+    checkout.on("payment.failed", function (response) {
+      showContributeMessage(response.error?.description || "Payment failed. Please try again.", true);
+      button.disabled = false;
+    });
+    checkout.open();
+  } catch (error) {
+    showContributeMessage(error.message || "Unable to start payment. Please try again.", true);
+    button.disabled = false;
+  }
+}
+
 async function loadData() {
   try {
     const response = await fetch(DATA_URL + "?v=" + Date.now(), { cache: "no-store" });
@@ -205,5 +283,5 @@ $("sign-up").addEventListener("click", signUp);
 $("sign-out").addEventListener("click", signOut);
 $("add-symbol").addEventListener("click", addSymbol);
 $("watch-symbol").addEventListener("keydown", e => { if (e.key === "Enter") addSymbol(); });
-initialiseSupabase();
+$("contribute-button").addEventListener("click", contribute);\ninitialiseSupabase();
 loadData();
