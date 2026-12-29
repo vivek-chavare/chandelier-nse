@@ -63,17 +63,28 @@ serve(async req => {
       }
     }
 
-    const status = event === "failed" ? "failed" :
+    const requestedStatus = event === "failed" ? "failed" :
       event === "checkout_closed" ? "checkout_closed" :
       event === "verification_failed" ? "verification_failed" :
       event === "captured" ? "captured" : "checkout_opened";
+    const existingResponse = await fetch(
+      supabaseUrl + "/rest/v1/payment_attempts?select=status,razorpay_payment_id&razorpay_order_id=eq." + encodeURIComponent(orderId),
+      { headers: { apikey: serviceKey, Authorization: "Bearer " + serviceKey } }
+    );
+    const existingRows = existingResponse.ok ? await existingResponse.json() : [];
+    const existing = existingRows[0];
+    const priority: Record<string, number> = {
+      checkout_opened: 0, checkout_closed: 1, verification_failed: 2, failed: 3, captured: 4
+    };
+    const status = existing && priority[existing.status] > priority[requestedStatus]
+      ? existing.status : requestedStatus;
     const record = {
       user_id: user.id,
       user_email: user.email,
       amount_paise: order.amount,
       currency: "INR",
       razorpay_order_id: orderId,
-      razorpay_payment_id: paymentId,
+      razorpay_payment_id: paymentId || existing?.razorpay_payment_id || null,
       status,
       error_code: typeof body.error_code === "string" ? body.error_code.slice(0, 120) : null,
       error_description: typeof body.error_description === "string" ? body.error_description.slice(0, 1000) : null,
