@@ -12,15 +12,6 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const auth = req.headers.get("Authorization") || "";
-    if (!auth.startsWith("Bearer ")) return json({ error: "Sign in required" }, 401);
-    const userResponse = await fetch(supabaseUrl + "/auth/v1/user", {
-      headers: { apikey: anonKey, Authorization: auth }
-    });
-    if (!userResponse.ok) return json({ error: "Sign in required" }, 401);
-
     const body = await req.json();
     const orderId = body.razorpay_order_id;
     const paymentId = body.razorpay_payment_id;
