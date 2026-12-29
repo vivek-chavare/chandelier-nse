@@ -175,6 +175,14 @@ async function removeSymbol(id) {
 }
 
 async function contribute() {
+  if (!currentUser || !supabase) {
+    return showContributeMessage("Please sign in before contributing.", true);
+  }
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  const accessToken = sessionData?.session?.access_token;
+  if (sessionError || !accessToken) {
+    return showContributeMessage("Your session has expired. Please sign in again.", true);
+  }
   const amount = Number($("contribute-amount").value);
   if (!Number.isInteger(amount) || amount < 1 || amount > 50) {
     return showContributeMessage("Please enter an amount between ₹1 and ₹50.", true);
@@ -186,7 +194,8 @@ async function contribute() {
   try {
     const headers = {
       "Content-Type": "application/json",
-      "apikey": SUPABASE_ANON_KEY
+      "apikey": SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + accessToken
     };
     const orderResponse = await fetch(SUPABASE_URL + "/functions/v1/create-order", {
       method: "POST", headers, body: JSON.stringify({ amount })
@@ -218,7 +227,7 @@ async function contribute() {
           if (!verifyResponse.ok || !verification.verified) {
             throw new Error(verification.error || "Payment verification failed. Please contact support with your payment ID.");
           }
-          showContributeMessage("Thank you! Your contribution of ₹" + amount + " was verified. Payment ID: " + response.razorpay_payment_id);
+          showContributeMessage("Thank you! Your contribution of ₹" + (verification.amount / 100).toFixed(2) + " was verified and recorded. Payment ID: " + response.razorpay_payment_id);
         } catch (error) {
           showContributeMessage(error.message, true);
         } finally {
