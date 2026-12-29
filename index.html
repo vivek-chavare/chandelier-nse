@@ -7,7 +7,7 @@
   <meta name="description" content="NSE Chandelier Exit calculator and personal watchlist alerts">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./style.css?v=6">
   <title>Chandelier Exit – NSE</title>
 </head>
 <body>
@@ -63,15 +63,27 @@
     </section>
 
 
+    <section class="panel contribute-panel" aria-labelledby="contribute-heading">
+      <div class="eyebrow">SUPPORT THIS FREE TOOL</div>
+      <h2 id="contribute-heading">Enjoying Chandelier NSE?</h2>
+      <p class="hint">Contribute any amount from ₹1 to ₹50 to help support hosting and maintenance.</p>
+      <div class="contribute-row">
+        <label for="contribute-amount">Amount (₹)</label>
+        <input id="contribute-amount" type="number" min="1" max="50" step="1" value="50" inputmode="numeric">
+        <button id="contribute-button" type="button">Contribute</button>
+      </div>
+      <div id="contribute-message" class="message" role="status"></div>
+    </section>
+
     <footer>
       <p>For research and tracking only. This is a calculated indicator, not a recommendation to buy or sell. Verify prices with your broker before acting.</p>
       <p id="updated"></p>
     </footer>
   </main>
-  <script type="module" src="./app.js?v=5"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>\n  <script type="module" src="./app.js?v=6"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
-      navigator.serviceWorker.register("./sw.js?v=5").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=6").catch(() => {});
     }
   </script>
 </body>
