@@ -7,7 +7,7 @@
   <meta name="description" content="NSE Chandelier Exit calculator and personal watchlist alerts">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=6">
+  <link rel="stylesheet" href="./style.css?v=7">
   <title>Chandelier Exit – NSE</title>
 </head>
 <body>
@@ -39,6 +39,17 @@
       </div>
       <div id="account-details" class="hidden">
         <div class="account-row"><span>Signed in as</span><strong id="account-email"></strong></div>
+        <section class="contribute-panel account-contribute" aria-labelledby="contribute-heading">
+          <div class="eyebrow">SUPPORT THIS FREE TOOL</div>
+          <h2 id="contribute-heading">Enjoying Chandelier NSE?</h2>
+          <p class="hint">Contribute any amount from ₹1 to ₹50 to help support hosting and maintenance.</p>
+          <div class="contribute-row">
+            <label for="contribute-amount">Amount (₹)</label>
+            <input id="contribute-amount" type="number" min="1" max="50" step="1" value="50" inputmode="numeric">
+            <button id="contribute-button" type="button">Contribute</button>
+          </div>
+          <div id="contribute-message" class="message" role="status"></div>
+        </section>
         <button id="sign-out" type="button" class="secondary">Sign out</button>
       </div>
       <div id="auth-message" class="message" role="status"></div>
@@ -63,17 +74,6 @@
     </section>
 
 
-    <section class="panel contribute-panel" aria-labelledby="contribute-heading">
-      <div class="eyebrow">SUPPORT THIS FREE TOOL</div>
-      <h2 id="contribute-heading">Enjoying Chandelier NSE?</h2>
-      <p class="hint">Contribute any amount from ₹1 to ₹50 to help support hosting and maintenance.</p>
-      <div class="contribute-row">
-        <label for="contribute-amount">Amount (₹)</label>
-        <input id="contribute-amount" type="number" min="1" max="50" step="1" value="50" inputmode="numeric">
-        <button id="contribute-button" type="button">Contribute</button>
-      </div>
-      <div id="contribute-message" class="message" role="status"></div>
-    </section>
 
     <footer>
       <p>For research and tracking only. This is a calculated indicator, not a recommendation to buy or sell. Verify prices with your broker before acting.</p>
@@ -81,10 +81,10 @@
     </footer>
   </main>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-  <script type="module" src="./app.js?v=7"></script>
+  <script type="module" src="./app.js?v=8"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
-      navigator.serviceWorker.register("./sw.js?v=7").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=8").catch(() => {});
     }
   </script>
 </body>
