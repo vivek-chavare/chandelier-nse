@@ -317,6 +317,37 @@ async function contribute() {
   }
 }
 
+async function recoverContribution() {
+  if (!currentUser || !supabase) return showContributeMessage("Please sign in before recovering a contribution.", true);
+  const paymentId = $("recover-payment-id").value.trim();
+  if (!/^pay_[A-Za-z0-9]+$/.test(paymentId)) return showContributeMessage("Enter a valid Razorpay Payment ID starting with pay_.", true);
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  const accessToken = sessionData?.session?.access_token;
+  if (sessionError || !accessToken) return showContributeMessage("Your session has expired. Please sign in again.", true);
+  const button = $("recover-payment-button");
+  button.disabled = true;
+  showContributeMessage("Checking Razorpay and recovering your captured contribution…");
+  try {
+    const response = await fetch(SUPABASE_URL + "/functions/v1/recover-contribution", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + accessToken
+      },
+      body: JSON.stringify({ payment_id: paymentId })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.recovered) throw new Error(result.error || "Could not recover this contribution.");
+    showContributeMessage("Thank you! Your captured contribution of ₹" + (result.amount / 100).toFixed(2) + " has been recorded. Payment ID: " + result.payment_id);
+    $("recover-payment-id").value = "";
+  } catch (error) {
+    showContributeMessage(error.message || "Unable to recover this contribution.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function loadData() {
   try {
     const response = await fetch(DATA_URL + "?v=" + Date.now(), { cache: "no-store" });
@@ -354,6 +385,7 @@ $("sign-out").addEventListener("click", signOut);
 $("add-symbol").addEventListener("click", addSymbol);
 $("watch-symbol").addEventListener("keydown", e => { if (e.key === "Enter") addSymbol(); });
 $("contribute-button").addEventListener("click", contribute);
+$("recover-payment-button").addEventListener("click", recoverContribution);
 registerActivityTracking();
 initialiseSupabase();
 loadData();
