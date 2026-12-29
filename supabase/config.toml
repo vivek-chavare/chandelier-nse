@@ -6,3 +6,6 @@ verify_jwt = true
 
 [functions.recover-contribution]
 verify_jwt = true
+
+[functions.log-payment-attempt]
+verify_jwt = true
