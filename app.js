@@ -1,7 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabase-config.js";
 
-const DATA_URL = "./data/prices.json";\nconst RAZORPAY_KEY_ID = "rzp_test_UHmOVo2jFFyhDc";
+const DATA_URL = "./data/prices.json";
+const RAZORPAY_KEY_ID = "rzp_test_UHmOVo2jFFyhDc";
 const $ = (id) => document.getElementById(id);
 let marketData = null;
 let supabase = null;
@@ -278,5 +279,6 @@ $("sign-up").addEventListener("click", signUp);
 $("sign-out").addEventListener("click", signOut);
 $("add-symbol").addEventListener("click", addSymbol);
 $("watch-symbol").addEventListener("keydown", e => { if (e.key === "Enter") addSymbol(); });
-$("contribute-button").addEventListener("click", contribute);\ninitialiseSupabase();
+$("contribute-button").addEventListener("click", contribute);
+initialiseSupabase();
 loadData();
