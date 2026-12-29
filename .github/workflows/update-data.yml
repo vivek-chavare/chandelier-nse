@@ -9,11 +9,18 @@ on:
 permissions:
   contents: write
 
+# Prevent scheduled and manual data runs from pushing at the same time.
+concurrency:
+  group: update-nse-daily-data
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -28,12 +35,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/prices.json
           git diff --cached --quiet || git commit -m "Update NSE daily market data"
-          for attempt in 1 2 3; do
-            git pull --rebase origin main
-            if git push; then
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
               exit 0
             fi
             echo "Push attempt ${attempt} failed; retrying after syncing with main."
-            sleep 2
+            sleep 5
           done
           exit 1
