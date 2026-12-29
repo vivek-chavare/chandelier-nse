@@ -103,11 +103,38 @@ function renderWatchlist() {
   for (const row of watchlistRows) {
     const li = document.createElement("li");
     const name = document.createElement("strong");
+    name.className = "watch-symbol-name";
     name.textContent = row.symbol;
-    const exitValue = document.createElement("span");
-    exitValue.className = "watch-exit";
+
     const result = calculateExit(row.symbol);
-    exitValue.textContent = result ? money(result.exit) : (marketData ? "Data unavailable" : "Loading…");
+    const values = document.createElement("div");
+    values.className = "watch-values";
+
+    const lastPrice = document.createElement("div");
+    lastPrice.className = "watch-value";
+    const lastLabel = document.createElement("span");
+    lastLabel.textContent = "Last Price";
+    const lastAmount = document.createElement("strong");
+    lastAmount.textContent = result ? money(result.close) : (marketData ? "Data unavailable" : "Loading…");
+    lastPrice.append(lastLabel, lastAmount);
+
+    const exitPrice = document.createElement("div");
+    exitPrice.className = "watch-value";
+    const exitLabel = document.createElement("span");
+    exitLabel.textContent = "Chandelier Exit";
+    const exitAmount = document.createElement("strong");
+    exitAmount.textContent = result ? money(result.exit) : (marketData ? "Data unavailable" : "Loading…");
+    exitPrice.append(exitLabel, exitAmount);
+    values.append(lastPrice, exitPrice);
+
+    if (result?.date) {
+      const date = document.createElement("small");
+      date.className = "watch-data-date";
+      const parsedDate = new Date(result.date + "T00:00:00");
+      date.textContent = "NSE data as of " + parsedDate.toLocaleDateString("en-IN");
+      values.append(date);
+    }
+
     const actions = document.createElement("div");
     actions.className = "watch-actions";
     const remove = document.createElement("button");
@@ -116,7 +143,7 @@ function renderWatchlist() {
     remove.textContent = "Remove";
     remove.addEventListener("click", () => removeSymbol(row.id));
     actions.append(remove);
-    li.append(name, exitValue, actions);
+    li.append(name, values, actions);
     list.append(li);
   }
 }
