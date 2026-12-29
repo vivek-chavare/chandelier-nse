@@ -84,21 +84,34 @@ function stopInactivityTimer() {
   }
 }
 
-function resetInactivityTimer() {
+async function expireInactiveSession() {
   if (!currentUser) return;
   stopInactivityTimer();
-  lastActivityAt = Date.now();
-  inactivityTimer = setTimeout(async () => {
-    if (!currentUser) return;
-    const inactiveFor = Date.now() - lastActivityAt;
-    if (inactiveFor < INACTIVITY_LIMIT_MS) {
-      resetInactivityTimer();
-      return;
+  await supabase.auth.signOut({ scope: "local" });
+  showAuthMessage("You were signed out after 5 minutes of inactivity. Please sign in again.");
+}
+
+function scheduleInactivityCheck() {
+  stopInactivityTimer();
+  if (!currentUser) return;
+  const remaining = Math.max(0, INACTIVITY_LIMIT_MS - (Date.now() - lastActivityAt));
+  inactivityTimer = setTimeout(() => {
+    if (Date.now() - lastActivityAt >= INACTIVITY_LIMIT_MS) {
+      expireInactiveSession();
+    } else {
+      scheduleInactivityCheck();
     }
-    stopInactivityTimer();
-    await supabase.auth.signOut({ scope: "local" });
-    showAuthMessage("You were signed out after 5 minutes of inactivity. Please sign in again.");
-  }, INACTIVITY_LIMIT_MS);
+  }, remaining);
+}
+
+function resetInactivityTimer() {
+  if (!currentUser) return;
+  if (lastActivityAt && Date.now() - lastActivityAt >= INACTIVITY_LIMIT_MS) {
+    expireInactiveSession();
+    return;
+  }
+  lastActivityAt = Date.now();
+  scheduleInactivityCheck();
 }
 
 function registerActivityTracking() {
