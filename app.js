@@ -183,14 +183,9 @@ async function contribute() {
   button.disabled = true;
   showContributeMessage("Preparing secure checkout…");
   try {
-    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
-    if (sessionError || !sessionData?.session?.access_token) {
-      throw new Error("Please sign in before contributing.");
-    }
     const headers = {
       "Content-Type": "application/json",
-      "apikey": SUPABASE_ANON_KEY,
-      "Authorization": "Bearer " + sessionData.session.access_token
+      "apikey": SUPABASE_ANON_KEY
     };
     const orderResponse = await fetch(SUPABASE_URL + "/functions/v1/create-order", {
       method: "POST", headers, body: JSON.stringify({ amount })
@@ -204,7 +199,7 @@ async function contribute() {
       name: "Chandelier NSE",
       description: "Voluntary contribution",
       order_id: order.order_id,
-      prefill: { email: currentUser?.email || "" },
+      prefill: currentUser?.email ? { email: currentUser.email } : {},
       theme: { color: "#76a9fa" },
       handler: async function (response) {
         try {
