@@ -76,3 +76,6 @@ button:disabled, input:disabled { opacity: .55; cursor: not-allowed; }
   .contribute-row label { width: 100%; }
   .contribute-row input { flex: 1; max-width: none; }
 }
+
+/* Contribution is shown inside the signed-in account panel */
+.account-contribute { margin: 18px 0; padding: 16px; background: #0f1a2b; border-color: #344761; }
