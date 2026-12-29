@@ -49,3 +49,9 @@ button.secondary { background: #263850; color: #e4edf9; border: 1px solid #40536
 .error-text { color: #ff9ca8; }
 button:disabled, input:disabled { opacity: .55; cursor: not-allowed; }
 @media (max-width: 390px) { .section-heading { align-items: flex-start; } .button-row { flex-direction: column; } .watch-actions { gap: 5px; } .small-button { padding: 0 8px; } }
+
+/* Automatic Chandelier Exit values in the personal watchlist */
+.watchlist li { display: grid; grid-template-columns: minmax(90px, 1fr) minmax(120px, auto) auto; align-items: center; }
+.watch-exit { color: #eef3fb; font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; }
+.watchlist li .watch-actions { justify-self: end; }
+@media (max-width: 420px) { .watchlist li { grid-template-columns: 1fr auto; row-gap: 7px; } .watch-exit { grid-column: 1; grid-row: 2; text-align: left; } .watchlist li .watch-actions { grid-column: 2; grid-row: 1 / span 2; } }
