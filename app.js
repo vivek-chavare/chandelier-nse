@@ -8,6 +8,10 @@ let marketData = null;
 let supabase = null;
 let currentUser = null;
 let watchlistRows = [];
+const INACTIVITY_LIMIT_MS = 5 * 60 * 1000;
+let inactivityTimer = null;
+let lastActivityAt = 0;
+let lastPointerMoveAt = 0;
 
 function money(n) {
   return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
@@ -34,7 +38,15 @@ function initialiseSupabase() {
     $("auth-form").querySelectorAll("button,input").forEach(el => el.disabled = true);
     return;
   }
-  supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // Keep authentication in this tab's session storage, not persistent local storage.
+  supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      storage: window.sessionStorage,
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+  });
   supabase.auth.getSession().then(({ data, error }) => {
     if (error) showAuthMessage(error.message, true);
     setUser(data?.session?.user ?? null);
@@ -43,7 +55,10 @@ function initialiseSupabase() {
 }
 
 async function setUser(user) {
+  const wasSignedIn = Boolean(currentUser);
   currentUser = user;
+  if (user && !wasSignedIn) resetInactivityTimer();
+  if (!user) stopInactivityTimer();
   const signedIn = Boolean(user);
   $("auth-state").textContent = signedIn ? "Signed in" : "Signed out";
   $("auth-state").classList.toggle("signed-in", signedIn);
@@ -60,6 +75,43 @@ async function setUser(user) {
     watchlistRows = [];
     renderWatchlist();
   }
+}
+
+function stopInactivityTimer() {
+  if (inactivityTimer !== null) {
+    clearTimeout(inactivityTimer);
+    inactivityTimer = null;
+  }
+}
+
+function resetInactivityTimer() {
+  if (!currentUser) return;
+  stopInactivityTimer();
+  lastActivityAt = Date.now();
+  inactivityTimer = setTimeout(async () => {
+    if (!currentUser) return;
+    const inactiveFor = Date.now() - lastActivityAt;
+    if (inactiveFor < INACTIVITY_LIMIT_MS) {
+      resetInactivityTimer();
+      return;
+    }
+    stopInactivityTimer();
+    await supabase.auth.signOut({ scope: "local" });
+    showAuthMessage("You were signed out after 5 minutes of inactivity. Please sign in again.");
+  }, INACTIVITY_LIMIT_MS);
+}
+
+function registerActivityTracking() {
+  for (const eventName of ["pointerdown", "keydown", "scroll", "touchstart"]) {
+    window.addEventListener(eventName, resetInactivityTimer, { passive: true });
+  }
+  window.addEventListener("pointermove", () => {
+    const now = Date.now();
+    if (now - lastPointerMoveAt > 1000) {
+      lastPointerMoveAt = now;
+      resetInactivityTimer();
+    }
+  }, { passive: true });
 }
 
 async function signUp() {
@@ -289,5 +341,6 @@ $("sign-out").addEventListener("click", signOut);
 $("add-symbol").addEventListener("click", addSymbol);
 $("watch-symbol").addEventListener("keydown", e => { if (e.key === "Enter") addSymbol(); });
 $("contribute-button").addEventListener("click", contribute);
+registerActivityTracking();
 initialiseSupabase();
 loadData();
