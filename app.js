@@ -104,20 +104,19 @@ function renderWatchlist() {
     const li = document.createElement("li");
     const name = document.createElement("strong");
     name.textContent = row.symbol;
+    const exitValue = document.createElement("span");
+    exitValue.className = "watch-exit";
+    const result = calculateExit(row.symbol);
+    exitValue.textContent = result ? money(result.exit) : (marketData ? "Data unavailable" : "Loading…");
     const actions = document.createElement("div");
     actions.className = "watch-actions";
-    const check = document.createElement("button");
-    check.type = "button";
-    check.className = "small-button secondary";
-    check.textContent = "Check";
-    check.addEventListener("click", () => { $("symbol").value = row.symbol; calculate(row.symbol); $("result").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "small-button danger";
     remove.textContent = "Remove";
     remove.addEventListener("click", () => removeSymbol(row.id));
-    actions.append(check, remove);
-    li.append(name, actions);
+    actions.append(remove);
+    li.append(name, exitValue, actions);
     list.append(li);
   }
 }
@@ -150,20 +149,17 @@ async function loadData() {
     marketData = await response.json();
     const d = marketData.updated_at ? new Date(marketData.updated_at) : null;
     $("updated").textContent = d ? "Dataset last generated: " + d.toLocaleString("en-IN") : "";
-    showMessage("Data loaded. Enter an NSE symbol to calculate its exit level.");
+    showMessage("Latest available NSE daily data loaded. Your watchlist exit levels are calculated automatically.");
+    renderWatchlist();
   } catch (err) {
     showMessage(err.message + " The automated data workflow must run successfully first.");
   }
 }
 
-function calculate(symbol) {
-  if (!marketData) { showMessage("Market data is not available yet."); return; }
+function calculateExit(symbol) {
+  if (!marketData) return null;
   const rows = marketData.stocks?.[symbol];
-  if (!rows || rows.length < 23) {
-    showMessage("No sufficient history found for " + symbol + ". Check the NSE symbol or try again after the data update.");
-    $("result").classList.add("hidden");
-    return;
-  }
+  if (!rows || rows.length < 23) return null;
   const bars = rows.slice().sort((a,b) => a.date.localeCompare(b.date));
   const tr = bars.map((b, i) => {
     if (i === 0) return b.high - b.low;
@@ -174,22 +170,7 @@ function calculate(symbol) {
   for (let i = 22; i < tr.length; i++) atr = ((atr * 21) + tr[i]) / 22;
   const last = bars[bars.length - 1];
   const highestHigh = Math.max(...bars.slice(-22).map(b => b.high));
-  const exit = highestHigh - 3 * atr;
-  const close = last.close;
-  $("exit").textContent = money(exit);
-  $("symbol-name").textContent = symbol + " · NSE";
-  $("close").textContent = money(close);
-  $("atr").textContent = money(atr);
-  $("high").textContent = money(highestHigh);
-  $("date").textContent = last.date;
-  const below = close < exit;
-  $("signal").textContent = below ? "EXIT TRIGGERED" : "ABOVE EXIT LEVEL";
-  $("signal").className = "signal" + (below ? " below" : "");
-  $("note").textContent = below
-    ? "Latest close is below the calculated Chandelier Exit level. Review your position and execution plan."
-    : "Latest close is above the calculated Chandelier Exit level.";
-  $("result").classList.remove("hidden");
-  showMessage("Calculation uses the latest session in the published NSE dataset.");
+  return { exit: highestHigh - 3 * atr, close: last.close, atr, highestHigh, date: last.date };
 }
 
 $("sign-in").addEventListener("click", signIn);
@@ -197,12 +178,5 @@ $("sign-up").addEventListener("click", signUp);
 $("sign-out").addEventListener("click", signOut);
 $("add-symbol").addEventListener("click", addSymbol);
 $("watch-symbol").addEventListener("keydown", e => { if (e.key === "Enter") addSymbol(); });
-$("check").addEventListener("click", () => {
-  const symbol = normaliseSymbol($("symbol").value);
-  if (!validSymbol(symbol)) { showMessage("Enter a valid NSE trading symbol."); return; }
-  calculate(symbol);
-});
-$("symbol").addEventListener("keydown", e => { if (e.key === "Enter") $("check").click(); });
-
 initialiseSupabase();
 loadData();
