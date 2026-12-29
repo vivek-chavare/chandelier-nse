@@ -410,19 +410,8 @@ async function loadData() {
 
 function calculateExit(symbol) {
   if (!marketData) return null;
-  const rows = marketData.stocks?.[symbol];
-  if (!rows || rows.length < 23) return null;
-  const bars = rows.slice().sort((a,b) => a.date.localeCompare(b.date));
-  const tr = bars.map((b, i) => {
-    if (i === 0) return b.high - b.low;
-    const prevClose = bars[i - 1].close;
-    return Math.max(b.high - b.low, Math.abs(b.high - prevClose), Math.abs(b.low - prevClose));
-  });
-  let atr = tr.slice(0, 22).reduce((a,b) => a+b, 0) / 22;
-  for (let i = 22; i < tr.length; i++) atr = ((atr * 21) + tr[i]) / 22;
-  const last = bars[bars.length - 1];
-  const highestHigh = Math.max(...bars.slice(-22).map(b => b.high));
-  return { exit: highestHigh - 3 * atr, close: last.close, atr, highestHigh, date: last.date };
+  // The daily data job publishes the final values for each symbol.
+  return marketData.stocks?.[symbol] ?? null;
 }
 
 $("sign-in").addEventListener("click", signIn);
