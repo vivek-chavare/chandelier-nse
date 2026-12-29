@@ -58,7 +58,9 @@ serve(async req => {
     });
     const order = await orderResponse.json();
     if (!orderResponse.ok || order.id !== payment.order_id || order.currency !== "INR" ||
-        order.amount !== payment.amount || order.notes?.supabase_user_id !== user.id) {
+        order.amount !== payment.amount ||
+        (order.notes?.supabase_user_id !== user.id &&
+         String(order.notes?.supabase_user_email || "").toLowerCase() !== String(user.email || "").toLowerCase())) {
       return json({ error: "This payment does not match the signed-in account. Please sign in with the account used for the contribution." }, 403);
     }
 
