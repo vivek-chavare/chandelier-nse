@@ -182,14 +182,6 @@ function renderWatchlist() {
     name.className = "watch-symbol-name";
     name.textContent = row.symbol;
     symbolGroup.append(name);
-    if (needsExit) {
-      const alert = document.createElement("span");
-      alert.className = "watch-exit-badge";
-      alert.textContent = "EXIT";
-      alert.setAttribute("aria-label", "Exit signal: Chandelier Exit is above the last traded price");
-      symbolGroup.append(alert);
-    }
-
     const values = document.createElement("div");
     values.className = "watch-values";
 
