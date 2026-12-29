@@ -172,11 +172,24 @@ function renderWatchlist() {
   }
   for (const row of watchlistRows) {
     const li = document.createElement("li");
+    const result = calculateExit(row.symbol);
+    const needsExit = Boolean(result && result.exit > result.close);
+    li.classList.toggle("watch-exit", needsExit);
+
+    const symbolGroup = document.createElement("div");
+    symbolGroup.className = "watch-symbol-group";
     const name = document.createElement("strong");
     name.className = "watch-symbol-name";
     name.textContent = row.symbol;
+    symbolGroup.append(name);
+    if (needsExit) {
+      const alert = document.createElement("span");
+      alert.className = "watch-exit-badge";
+      alert.textContent = "EXIT";
+      alert.setAttribute("aria-label", "Exit signal: Chandelier Exit is above the last traded price");
+      symbolGroup.append(alert);
+    }
 
-    const result = calculateExit(row.symbol);
     const values = document.createElement("div");
     values.className = "watch-values";
 
@@ -213,7 +226,7 @@ function renderWatchlist() {
     remove.textContent = "Remove";
     remove.addEventListener("click", () => removeSymbol(row.id));
     actions.append(remove);
-    li.append(name, values, actions);
+    li.append(symbolGroup, values, actions);
     list.append(li);
   }
 }
