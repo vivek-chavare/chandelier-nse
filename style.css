@@ -79,3 +79,25 @@ button:disabled, input:disabled { opacity: .55; cursor: not-allowed; }
 
 /* Contribution is shown inside the signed-in account panel */
 .account-contribute { margin: 18px 0; padding: 16px; background: #0f1a2b; border-color: #344761; }
+
+
+/* Highlight watchlist scripts where price has fallen below the Chandelier Exit */
+.watchlist li.watch-exit {
+  background: rgba(190, 55, 69, .13);
+  border: 1px solid rgba(255, 115, 130, .48);
+  border-radius: 12px;
+  padding: 12px 10px;
+}
+.watch-symbol-group { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+.watch-exit-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 5px 9px;
+  background: #7b2632;
+  color: #ffe3e6;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .08em;
+}
+.watch-exit .watch-value:last-of-type strong { color: #ff9ca8; }
