@@ -7,7 +7,7 @@
   <meta name="description" content="NSE Chandelier Exit calculator and personal watchlist alerts">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=4">
   <title>Chandelier Exit – NSE</title>
 </head>
 <body>
@@ -68,10 +68,10 @@
       <p id="updated"></p>
     </footer>
   </main>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=4"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol !== "file:") {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js?v=4").catch(() => {});
     }
   </script>
 </body>
