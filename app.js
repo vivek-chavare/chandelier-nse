@@ -267,6 +267,7 @@ async function contribute() {
     });
     const order = await orderResponse.json();
     if (!orderResponse.ok) throw new Error(order.error || "Could not create payment order.");
+    await logPaymentAttempt(order.order_id, "checkout_opened");
     const checkout = new window.Razorpay({
       key: RAZORPAY_KEY_ID,
       amount: order.amount,
@@ -290,8 +291,13 @@ async function contribute() {
           });
           const verification = await verifyResponse.json();
           if (!verifyResponse.ok || !verification.verified) {
+            await logPaymentAttempt(response.razorpay_order_id, "verification_failed", {
+              payment_id: response.razorpay_payment_id,
+              error_description: verification.error || "Payment verification failed."
+            });
             throw new Error(verification.error || "Payment verification failed. Please contact support with your payment ID.");
           }
+          await logPaymentAttempt(response.razorpay_order_id, "captured", { payment_id: response.razorpay_payment_id });
           showContributeMessage("Thank you! Your contribution of ₹" + (verification.amount / 100).toFixed(2) + " was verified and recorded. Payment ID: " + response.razorpay_payment_id);
         } catch (error) {
           showContributeMessage(error.message, true);
@@ -301,19 +307,54 @@ async function contribute() {
       },
       modal: {
         ondismiss: function () {
+          logPaymentAttempt(order.order_id, "checkout_closed");
           showContributeMessage("Checkout closed. No payment confirmation was received.");
           button.disabled = false;
         }
       }
     });
     checkout.on("payment.failed", function (response) {
-      showContributeMessage(response.error?.description || "Payment failed. Please try again.", true);
+      const failure = response.error || {};
+      logPaymentAttempt(order.order_id, "failed", {
+        payment_id: failure.metadata?.payment_id,
+        error_code: failure.code,
+        error_description: failure.description,
+        error_reason: failure.reason
+      });
+      showContributeMessage(failure.description || "Payment failed. Please try again.", true);
       button.disabled = false;
     });
     checkout.open();
   } catch (error) {
     showContributeMessage(error.message || "Unable to start payment. Please try again.", true);
     button.disabled = false;
+  }
+}
+
+async function logPaymentAttempt(orderId, event, details = {}) {
+  if (!currentUser || !supabase) return;
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data?.session?.access_token;
+    if (!token) return;
+    await fetch(SUPABASE_URL + "/functions/v1/log-payment-attempt", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({
+        order_id: orderId,
+        event,
+        payment_id: details.payment_id || null,
+        error_code: details.error_code || null,
+        error_description: details.error_description || null,
+        error_reason: details.error_reason || null
+      })
+    });
+  } catch (error) {
+    console.warn("Payment attempt logging was unavailable", error);
   }
 }
 
