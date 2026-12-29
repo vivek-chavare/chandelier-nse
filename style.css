@@ -28,3 +28,24 @@ button:active { opacity: .8; }
 .formula { border-top: 1px solid #293950; padding-top: 14px; color: #b9c8dc; font-size: 12px; }
 footer { color: #778aa5; font-size: 11px; line-height: 1.6; padding: 4px 3px; }
 @media (max-width: 390px) { .panel { padding: 16px; } button { padding: 0 13px; } }
+
+h2 { margin: 5px 0 0; font-size: 19px; letter-spacing: -.02em; }
+.section-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+.auth-panel input { display: block; width: 100%; margin: 0 0 13px; text-transform: none; font-size: 15px; }
+.button-row { display: flex; gap: 9px; margin-top: 4px; }
+.button-row button { min-height: 44px; flex: 1; }
+button.secondary { background: #263850; color: #e4edf9; border: 1px solid #40536d; }
+.status-pill { white-space: nowrap; background: #263850; color: #b8c8dd; padding: 6px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.status-pill.signed-in { background: #203b32; color: #86e0b2; }
+.account-row { display: flex; flex-direction: column; gap: 5px; margin: 4px 0 14px; color: #9aaac0; font-size: 12px; }
+.account-row strong { color: #eef3fb; font-size: 15px; overflow-wrap: anywhere; }
+.watchlist { list-style: none; padding: 0; margin: 15px 0 0; }
+.watchlist li { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid #293950; padding: 12px 0; }
+.watchlist li strong { letter-spacing: .02em; }
+.watch-actions { display: flex; gap: 7px; }
+.small-button { min-height: 32px; padding: 0 10px; font-size: 12px; }
+.small-button.danger { background: #482b31; color: #ffb1ba; }
+.empty-list { color: #9aaac0; font-size: 13px; }
+.error-text { color: #ff9ca8; }
+button:disabled, input:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 390px) { .section-heading { align-items: flex-start; } .button-row { flex-direction: column; } .watch-actions { gap: 5px; } .small-button { padding: 0 8px; } }
