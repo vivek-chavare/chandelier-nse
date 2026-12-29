@@ -62,35 +62,6 @@
       <div id="watchlist-message" class="message" role="status"></div>
     </section>
 
-    <section class="panel">
-      <div class="eyebrow">INDIVIDUAL STOCK CHECK</div>
-      <label for="symbol">NSE symbol</label>
-      <div class="search-row">
-        <input id="symbol" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. RELIANCE" value="">
-        <button id="check" type="button">Calculate</button>
-      </div>
-      <p class="hint">Enter the NSE trading symbol, not the company name.</p>
-      <div id="message" class="message" role="status">Loading latest available data…</div>
-    </section>
-
-    <section id="result" class="panel result hidden" aria-live="polite">
-      <div class="result-top">
-        <div>
-          <div class="eyebrow">CHANDLIER EXIT LEVEL</div>
-          <div id="exit" class="price">—</div>
-          <div id="symbol-name" class="symbol-name"></div>
-        </div>
-        <div id="signal" class="signal">—</div>
-      </div>
-      <div class="stats">
-        <div><span>Latest close</span><strong id="close">—</strong></div>
-        <div><span>ATR (22)</span><strong id="atr">—</strong></div>
-        <div><span>Highest high (22)</span><strong id="high">—</strong></div>
-        <div><span>Data date</span><strong id="date">—</strong></div>
-      </div>
-      <p class="formula">Exit = Highest High (22) − [3 × ATR (22)]</p>
-      <p id="note" class="hint"></p>
-    </section>
 
     <footer>
       <p>For research and tracking only. This is a calculated indicator, not a recommendation to buy or sell. Verify prices with your broker before acting.</p>
